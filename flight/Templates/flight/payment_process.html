@@ -1,0 +1,51 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="center-panel visual-card" style="min-height:auto; background:rgba(255,255,255,0.78);">
+        <div class="message success-message">Payment completed successfully. Your ticket download starts automatically.</div>
+        <h2 class="section-title" style="margin-top:18px;">Booking Confirmed</h2>
+        <p class="section-subtitle">Your itinerary is locked in. You can download the PDF ticket again anytime from the links below.</p>
+
+        <div class="card-grid">
+            <div class="info-card">
+                <div class="mini-muted">Ticket Reference</div>
+                <strong style="font-size:1.5rem; color:var(--primary); display:block; margin-top:8px;">{{ ticket1.ref_no }}</strong>
+                <div class="link-row">
+                    <a class="button" href="{% url 'get_ticket' %}?ref={{ ticket1.ref_no }}">Download Ticket PDF</a>
+                </div>
+            </div>
+
+            {% if ticket2 %}
+            <div class="info-card">
+                <div class="mini-muted">Return Ticket Reference</div>
+                <strong style="font-size:1.5rem; color:var(--primary); display:block; margin-top:8px;">{{ ticket2.ref_no }}</strong>
+                <div class="link-row">
+                    <a class="button" href="{% url 'get_ticket' %}?ref={{ ticket2.ref_no }}">Download Return Ticket PDF</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="link-row">
+            <a href="{% url 'bookings' %}" class="subtle-link">Go to my bookings</a>
+            <a href="{% url 'index' %}" class="subtle-link">Search another flight</a>
+        </div>
+    </div>
+</section>
+
+<iframe id="ticket-download-frame" style="display:none;"></iframe>
+{% if ticket2 %}
+<iframe id="ticket-download-frame-2" style="display:none;"></iframe>
+{% endif %}
+<script>
+window.addEventListener('load', function () {
+    document.getElementById('ticket-download-frame').src = "{% url 'get_ticket' %}?ref={{ ticket1.ref_no }}";
+    {% if ticket2 %}
+    setTimeout(function () {
+        document.getElementById('ticket-download-frame-2').src = "{% url 'get_ticket' %}?ref={{ ticket2.ref_no }}";
+    }, 1200);
+    {% endif %}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section class="booking-grid">
+    <aside class="ticket-highlight">
+        <span class="eyebrow" style="background:rgba(255,255,255,0.16); color:white;">Trip Review</span>
+        <h2 class="section-title" style="color:white; margin-top:14px;">Passenger Details</h2>
+        <p class="mini-muted">Complete traveler information for this booking and continue to secure payment.</p>
+
+        <div class="booking-item" style="margin-top:22px;">
+            <strong>{{ flight1.origin.code }} to {{ flight1.destination.code }}</strong>
+            <div class="mini-muted">{{ flight1.airline }} · {{ flight1.plane }}</div>
+            <div class="mini-muted" style="margin-top:10px;">{{ flight1ddate|date:"d M Y H:i" }} to {{ flight1adate|date:"d M Y H:i" }}</div>
+        </div>
+
+        {% if flight2 %}
+            <div class="booking-item" style="margin-top:16px;">
+                <strong>{{ flight2.origin.code }} to {{ flight2.destination.code }}</strong>
+                <div class="mini-muted">{{ flight2.airline }} · {{ flight2.plane }}</div>
+                <div class="mini-muted" style="margin-top:10px;">{{ flight2ddate|date:"d M Y H:i" }} to {{ flight2adate|date:"d M Y H:i" }}</div>
+            </div>
+        {% endif %}
+
+        <div class="booking-item" style="margin-top:16px;">
+            <div class="mini-muted">Seat class</div>
+            <strong>{{ seat }}</strong>
+            <div class="mini-muted">Booking fee included: ₹{{ fee|floatformat:0 }}</div>
+        </div>
+    </aside>
+
+    <div class="form-card" style="width:100%;">
+        <form method="POST" action="{% url 'book' %}" class="stack-form">
+            {% csrf_token %}
+
+            <input type="hidden" name="flight1" value="{{ flight1.id }}">
+            <input type="hidden" name="flight1Date" value="{{ flight1ddate|date:'d-m-Y' }}">
+            <input type="hidden" name="flight1Class" value="{{ seat }}">
+            {% if flight2 %}
+            <input type="hidden" name="flight2" value="{{ flight2.id }}">
+            <input type="hidden" name="flight2Date" value="{{ flight2ddate|date:'d-m-Y' }}">
+            <input type="hidden" name="flight2Class" value="{{ seat }}">
+            {% endif %}
+
+            <div class="field">
+                <label for="passengers-count">Passengers Count</label>
+                <input id="passengers-count" type="number" name="passengersCount" value="1" min="1" max="9">
+            </div>
+
+            <div id="passenger-fields" class="passenger-list"></div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label>Mobile</label>
+                    <input name="mobile" placeholder="Enter mobile number" required>
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input name="email" type="email" placeholder="Enter email address" required>
+                </div>
+            </div>
+
+            <button type="submit">Proceed To Payment</button>
+        </form>
+    </div>
+</section>
+
+<script>
+(function () {
+    var countInput = document.getElementById('passengers-count');
+    var passengerFields = document.getElementById('passenger-fields');
+
+    function passengerBlock(index) {
+        return `
+            <div class="passenger-card">
+                <h4>Passenger ${index}</h4>
+                <div class="field-grid">
+                    <div class="field">
+                        <label>First Name</label>
+                        <input name="passenger${index}FName" placeholder="First name" required>
+                    </div>
+                    <div class="field">
+                        <label>Last Name</label>
+                        <input name="passenger${index}LName" placeholder="Last name" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Gender</label>
+                    <select name="passenger${index}Gender" required>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderPassengers() {
+        var count = parseInt(countInput.value || '1', 10);
+        if (isNaN(count) || count < 1) {
+            count = 1;
+        }
+        if (count > 9) {
+            count = 9;
+            countInput.value = '9';
+        }
+
+        var blocks = '';
+        for (var i = 1; i <= count; i += 1) {
+            blocks += passengerBlock(i);
+        }
+        passengerFields.innerHTML = blocks;
+    }
+
+    countInput.addEventListener('input', renderPassengers);
+    renderPassengers();
+})();
+</script>
+{% endblock %}

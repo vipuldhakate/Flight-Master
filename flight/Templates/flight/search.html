@@ -1,0 +1,100 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section>
+    <div class="results-header">
+        <div>
+            <span class="eyebrow">Search Results</span>
+            <h2 class="section-title">Available Flights</h2>
+            <p class="section-subtitle">Compare routes, timings, and pricing in a cleaner flight board before moving into review and payment.</p>
+        </div>
+    </div>
+
+    {% if message %}
+        <div class="message">{{ message }}</div>
+    {% endif %}
+
+    <div class="summary-row">
+        <div class="summary-pill">
+            <span class="mini-muted">Route</span>
+            <strong>
+                {% if origin and destination %}
+                    {{ origin.city }} to {{ destination.city }}
+                {% else %}
+                    {{ origin_query|default:"Unknown" }} to {{ destination_query|default:"Unknown" }}
+                {% endif %}
+            </strong>
+        </div>
+        <div class="summary-pill">
+            <span class="mini-muted">Seat Class</span>
+            <strong>{{ seat|default:"Economy" }}</strong>
+        </div>
+        <div class="summary-pill">
+            <span class="mini-muted">Depart Date</span>
+            <strong>{{ depart_date|date:"d M Y" }}</strong>
+        </div>
+        <div class="summary-pill">
+            <span class="mini-muted">Trip Type</span>
+            <strong>{% if trip_type == '2' %}Round Trip{% else %}One Way{% endif %}</strong>
+        </div>
+    </div>
+
+    <div class="card-grid">
+        {% for flight in flights %}
+            <article class="result-card">
+                <div class="result-top">
+                    <div>
+                        <div class="route-line">
+                            <div class="airport-badge">
+                                <strong>{{ flight.origin.code }}</strong>
+                                <span>{{ flight.origin.city }}</span>
+                            </div>
+                            <div class="route-divider"></div>
+                            <div class="airport-badge">
+                                <strong>{{ flight.destination.code }}</strong>
+                                <span>{{ flight.destination.city }}</span>
+                            </div>
+                        </div>
+                        <div class="meta-row" style="margin-top: 16px;">
+                            <span class="meta-chip">{{ flight.airline }}</span>
+                            <span class="meta-chip">Flight {{ flight.plane }}</span>
+                            <span class="meta-chip">Departs {{ flight.depart_time|time:"H:i" }}</span>
+                            <span class="meta-chip">Duration {{ flight.duration }}</span>
+                        </div>
+                    </div>
+
+                    <div class="price-tag">
+                        <span class="mini-muted">Starting from</span>
+                        <strong>₹
+                            {% if seat == 'Economy' %}
+                                {{ flight.economy_fare|floatformat:0 }}
+                            {% elif seat == 'Business' %}
+                                {{ flight.business_fare|floatformat:0 }}
+                            {% else %}
+                                {{ flight.first_fare|floatformat:0 }}
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="result-bottom" style="margin-top: 20px;">
+                    <div class="mini-muted">
+                        {% if trip_type == '2' %}
+                            Round trip search selected. Pick your outbound flight first.
+                        {% else %}
+                            One-way journey ready for review and passenger details.
+                        {% endif %}
+                    </div>
+
+                    <a class="button" href="{% url 'review' %}?flight1Id={{ flight.id }}&flight1Date={{ depart_date|date:'d-m-Y' }}&seatClass={{ seat }}">Select Flight</a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h3 style="margin-top:0;">No flights found</h3>
+                <p style="margin-bottom:0;">Try another city, another date, or a different seat class to discover more routes.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

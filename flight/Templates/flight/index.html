@@ -1,0 +1,123 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section class="hero-grid">
+    <div>
+        <span class="eyebrow">Premium Travel Platform</span>
+        <h1 class="headline">Fly In Style Arrive In Comfort</h1>
+        <p class="lead">
+            Search flexible routes, compare seat classes, and turn a simple booking flow into
+            a polished travel experience. Find flights faster with a cleaner and more premium interface.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#search-panel" class="button">Start Your Journey</a>
+            <a href="{% url 'bookings' %}" class="button secondary">View My Bookings</a>
+        </div>
+    </div>
+
+    <div class="visual-card">
+        <div class="plane-glow"></div>
+        <div class="plane-illustration"></div>
+
+        <div class="stat-card">
+            <div class="stat-value">3.2M+</div>
+            <div class="stat-label">Active passengers discovering routes and special fares across the network.</div>
+        </div>
+
+        <div class="journey-card">
+            <strong style="display:block; font-size:1.1rem; color:var(--primary); margin-bottom:6px;">Start Your Journey</strong>
+            <div class="mini-muted">Search domestic and international flights with elegant, distraction-free booking steps.</div>
+        </div>
+    </div>
+</section>
+
+<section id="search-panel" style="margin-top: 34px;">
+    <div class="results-header">
+        <div>
+            <span class="eyebrow">Live Search</span>
+            <h2 class="section-title">Search Flights Instantly</h2>
+            <p class="section-subtitle">Choose your trip type, dates, and cabin class from a modern search panel inspired by premium travel products.</p>
+        </div>
+    </div>
+
+    <div class="search-card">
+        <form method="POST" class="search-form" id="flight-search-form">
+            {% csrf_token %}
+
+            <div class="trip-choice">
+                <label>
+                    <input type="radio" name="TripType" value="1" {% if trip_type != '2' %}checked{% endif %}>
+                    <span>One Way</span>
+                </label>
+                <label>
+                    <input type="radio" name="TripType" value="2" {% if trip_type == '2' %}checked{% endif %}>
+                    <span>Round Trip</span>
+                </label>
+            </div>
+
+            <div class="field-grid field-grid-wide">
+                <div class="field">
+                    <label for="origin-field">From</label>
+                    <input id="origin-field" type="text" name="Origin" placeholder="City or airport code" value="{{ origin|default:'' }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="destination-field">To</label>
+                    <input id="destination-field" type="text" name="Destination" placeholder="Search destination" value="{{ destination|default:'' }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="depart-field">Depart</label>
+                    <input id="depart-field" type="date" name="DepartDate" min="{{ min_date }}" max="{{ max_date }}" value="{{ depart_date|default:min_date }}" required>
+                </div>
+
+                <div class="field" id="return-field-wrapper">
+                    <label for="return-field">Return</label>
+                    <input id="return-field" type="date" name="ReturnDate" min="{{ min_date }}" max="{{ max_date }}" value="{{ return_date|default:'' }}">
+                </div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="seat-class-field">Seat Class</label>
+                    <select id="seat-class-field" name="SeatClass">
+                        <option value="economy" {% if seat == 'economy' %}selected{% endif %}>Economy</option>
+                        <option value="business" {% if seat == 'business' %}selected{% endif %}>Business</option>
+                        <option value="first" {% if seat == 'first' %}selected{% endif %}>First</option>
+                    </select>
+                </div>
+
+                <div class="field" style="justify-content:flex-end;">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="search-submit">Search Flights</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+(function () {
+    var tripInputs = document.querySelectorAll('input[name="TripType"]');
+    var returnFieldWrapper = document.getElementById('return-field-wrapper');
+    var returnField = document.getElementById('return-field');
+
+    function syncTripType() {
+        var selected = document.querySelector('input[name="TripType"]:checked');
+        var isRoundTrip = selected && selected.value === '2';
+        returnFieldWrapper.style.display = isRoundTrip ? 'flex' : 'none';
+        returnField.required = isRoundTrip;
+        if (!isRoundTrip) {
+            returnField.value = '';
+        }
+    }
+
+    tripInputs.forEach(function (input) {
+        input.addEventListener('change', syncTripType);
+    });
+
+    syncTripType();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section class="two-column">
+    <div>
+        <span class="eyebrow">About Platform</span>
+        <h2 class="section-title">A Friendlier Way To Book Flights</h2>
+        <p class="section-subtitle">
+            Flight-Master is designed as a clean and modern booking experience for exploring routes,
+            reviewing travel details, and downloading tickets without friction.
+        </p>
+        <div class="link-row">
+            <a href="{% url 'index' %}" class="button">Search Flights</a>
+            <a href="{% url 'contact' %}" class="button secondary">Contact Support</a>
+        </div>
+    </div>
+    <div class="info-card">
+        <h3 style="margin-top:0;">Why it feels better now</h3>
+        <p class="section-subtitle" style="margin-bottom:0;">
+            The frontend now uses a premium travel-inspired interface with stronger hierarchy,
+            soft glass surfaces, brighter route cards, and more polished search and booking panels.
+        </p>
+    </div>
+</section>
+{% endblock %}

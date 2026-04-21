@@ -1,0 +1,33 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="form-card">
+        <span class="eyebrow">Welcome Back</span>
+        <h2 class="section-title" style="margin-top:14px;">Login To Continue</h2>
+        <p class="section-subtitle" style="margin-bottom:18px;">Access your bookings, download tickets, and continue your travel plans with one smooth flow.</p>
+
+        {% if message %}
+            <div class="message">{{ message }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter your username" required>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="link-row">
+            <a href="{% url 'register' %}" class="subtle-link">Create an account</a>
+            <a href="{% url 'index' %}" class="subtle-link">Back to home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

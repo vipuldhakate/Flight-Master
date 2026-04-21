@@ -1,0 +1,53 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section class="booking-grid">
+    <aside class="ticket-highlight">
+        <span class="eyebrow" style="background:rgba(255,255,255,0.16); color:white;">Secure Checkout</span>
+        <h2 class="section-title" style="color:white; margin-top:14px;">Payment Summary</h2>
+        <p class="mini-muted">Review the amount and complete the booking with a streamlined, premium checkout panel.</p>
+
+        <div class="booking-item" style="margin-top:24px;">
+            <div class="mini-muted">Total Fare</div>
+            <strong>Rs. {{ fare|floatformat:0 }}</strong>
+        </div>
+    </aside>
+
+    <div class="form-card" style="width:100%;">
+        <h2 class="section-title" style="font-size:2rem; margin-top:0;">Card Details</h2>
+        <p class="section-subtitle">Enter payment information to confirm your booking and trigger the ticket download.</p>
+
+        <form method="POST" action="{% url 'payment' %}" class="stack-form">
+            {% csrf_token %}
+
+            <input type="hidden" name="ticket" value="{{ ticket }}">
+            {% if ticket2 %}<input type="hidden" name="ticket2" value="{{ ticket2 }}">{% endif %}
+
+            <div class="field">
+                <label>Card Number</label>
+                <input name="cardNumber" placeholder="1234 5678 9012 3456" required>
+            </div>
+            <div class="field">
+                <label>Card Holder Name</label>
+                <input name="cardHolderName" placeholder="Enter card holder name" required>
+            </div>
+            <div class="field-grid">
+                <div class="field">
+                    <label>Expiry Month</label>
+                    <input name="expMonth" placeholder="MM" required>
+                </div>
+                <div class="field">
+                    <label>Expiry Year</label>
+                    <input name="expYear" placeholder="YYYY" required>
+                </div>
+            </div>
+            <div class="field">
+                <label>CVV</label>
+                <input name="cvv" placeholder="CVV" required>
+            </div>
+
+            <button type="submit">Pay Now</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

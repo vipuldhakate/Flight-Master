@@ -1,0 +1,50 @@
+{% extends 'flight/base.html' %}
+
+{% block content %}
+<section>
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">Traveler Dashboard</span>
+            <h2 class="section-title">My Bookings</h2>
+            <p class="section-subtitle">Track your confirmed itineraries, references, and flight details in one place.</p>
+        </div>
+    </div>
+
+    <div class="card-grid">
+        {% for ticket in tickets %}
+            <article class="result-card">
+                <div class="result-top">
+                    <div>
+                        <div class="route-line">
+                            <div class="airport-badge">
+                                <strong>{{ ticket.flight.origin.code }}</strong>
+                                <span>{{ ticket.flight.origin.city }}</span>
+                            </div>
+                            <div class="route-divider"></div>
+                            <div class="airport-badge">
+                                <strong>{{ ticket.flight.destination.code }}</strong>
+                                <span>{{ ticket.flight.destination.city }}</span>
+                            </div>
+                        </div>
+                        <div class="meta-row" style="margin-top: 16px;">
+                            <span class="meta-chip">Ref {{ ticket.ref_no }}</span>
+                            <span class="meta-chip">{{ ticket.status }}</span>
+                            <span class="meta-chip">{{ ticket.seat_class|title }}</span>
+                            <span class="meta-chip">{{ ticket.booking_date|date:"d M Y H:i" }}</span>
+                        </div>
+                    </div>
+                    <div class="price-tag">
+                        <span class="mini-muted">Total paid</span>
+                        <strong>₹{{ ticket.total_fare|floatformat:0 }}</strong>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h3 style="margin-top:0;">No bookings yet</h3>
+                <p style="margin-bottom:0;">Once you reserve a flight, your tickets and references will appear here.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
